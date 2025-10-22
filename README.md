@@ -19,16 +19,16 @@ In addition while currently the client module can be built, no specific adaptati
 
 To build on linux, first install the emscripten sdk then try the folllowing:
 
-   mkdir buildwasm
-   cd buildwasm
-   emcmake cmake -G "Unix Makefiles" ..
-   make
+	mkdir buildwasm
+	cd buildwasm
+	emcmake cmake -G "Unix Makefiles" ..
+	make
 
 You should then end up with `./cl_dll/client_emscripten_wasm32.wasm`, `./dlls/server.wasm`
 
 To test load `server.wasm` run:
 
-   cd buildwasm
-   node ../testWasmLoad.js
+	cd buildwasm
+	node ../testWasmLoad.js
 
 
