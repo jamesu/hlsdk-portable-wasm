@@ -16,6 +16,13 @@
 #if !defined(EXTDLL_H)
 #define EXTDLL_H
 #include "build.h"
+
+#ifdef EMSCRIPTEN
+#define DLL_C_EXPORT __attribute__((used)) extern "C" 
+#else
+#define DLL_C_EXPORT extern
+#endif
+
 //
 // Global header file for extension DLLs
 //

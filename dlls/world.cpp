@@ -417,18 +417,21 @@ void CGlobalState::ClearStates( void )
 	Reset();
 }
 
+DLL_C_EXPORT
 void SaveGlobalState( SAVERESTOREDATA *pSaveData )
 {
 	CSave saveHelper( pSaveData );
 	gGlobalState.Save( saveHelper );
 }
 
+DLL_C_EXPORT
 void RestoreGlobalState( SAVERESTOREDATA *pSaveData )
 {
 	CRestore restoreHelper( pSaveData );
 	gGlobalState.Restore( restoreHelper );
 }
 
+DLL_C_EXPORT
 void ResetGlobalState( void )
 {
 	gGlobalState.ClearStates();

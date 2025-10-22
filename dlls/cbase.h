@@ -64,20 +64,20 @@ typedef void *physics_interface_t;
 extern "C" EXPORT int Server_GetPhysicsInterface( int version, server_physics_api_t *api, physics_interface_t *interface );
 extern bool g_fIsXash3D;
 
-extern int DispatchSpawn( edict_t *pent );
-extern void DispatchKeyValue( edict_t *pentKeyvalue, KeyValueData *pkvd );
-extern void DispatchTouch( edict_t *pentTouched, edict_t *pentOther );
-extern void DispatchUse( edict_t *pentUsed, edict_t *pentOther );
-extern void DispatchThink( edict_t *pent );
-extern void DispatchBlocked( edict_t *pentBlocked, edict_t *pentOther );
-extern void DispatchSave( edict_t *pent, SAVERESTOREDATA *pSaveData );
-extern int DispatchRestore( edict_t *pent, SAVERESTOREDATA *pSaveData, int globalEntity );
-extern void DispatchObjectCollsionBox( edict_t *pent );
-extern void SaveWriteFields( SAVERESTOREDATA *pSaveData, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount );
-extern void SaveReadFields( SAVERESTOREDATA *pSaveData, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount );
-extern void SaveGlobalState( SAVERESTOREDATA *pSaveData );
-extern void RestoreGlobalState( SAVERESTOREDATA *pSaveData );
-extern void ResetGlobalState( void );
+DLL_C_EXPORT int DispatchSpawn( edict_t *pent );
+DLL_C_EXPORT void DispatchKeyValue( edict_t *pentKeyvalue, KeyValueData *pkvd );
+DLL_C_EXPORT void DispatchTouch( edict_t *pentTouched, edict_t *pentOther );
+DLL_C_EXPORT void DispatchUse( edict_t *pentUsed, edict_t *pentOther );
+DLL_C_EXPORT void DispatchThink( edict_t *pent );
+DLL_C_EXPORT void DispatchBlocked( edict_t *pentBlocked, edict_t *pentOther );
+DLL_C_EXPORT void DispatchSave( edict_t *pent, SAVERESTOREDATA *pSaveData );
+DLL_C_EXPORT int DispatchRestore( edict_t *pent, SAVERESTOREDATA *pSaveData, int globalEntity );
+DLL_C_EXPORT void DispatchObjectCollsionBox( edict_t *pent );
+DLL_C_EXPORT void SaveWriteFields( SAVERESTOREDATA *pSaveData, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount );
+DLL_C_EXPORT void SaveReadFields( SAVERESTOREDATA *pSaveData, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount );
+DLL_C_EXPORT void SaveGlobalState( SAVERESTOREDATA *pSaveData );
+DLL_C_EXPORT void RestoreGlobalState( SAVERESTOREDATA *pSaveData );
+DLL_C_EXPORT void ResetGlobalState( void );
 
 typedef enum
 {

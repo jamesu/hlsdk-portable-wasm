@@ -80,6 +80,7 @@ ClientConnect
 called when a player connects to a server
 ============
 */
+DLL_C_EXPORT
 BOOL ClientConnect( edict_t *pEntity, const char *pszName, const char *pszAddress, char szRejectReason[128] )
 {
 	return g_pGameRules->ClientConnected( pEntity, pszName, pszAddress, szRejectReason );
@@ -98,6 +99,7 @@ called when a player disconnects from a server
 GLOBALS ASSUMED SET:  g_fGameOver
 ============
 */
+DLL_C_EXPORT
 void ClientDisconnect( edict_t *pEntity )
 {
 	if( g_fGameOver )
@@ -159,6 +161,7 @@ Player entered the suicide command
 GLOBALS ASSUMED SET:  g_ulModelIndexPlayer
 ============
 */
+DLL_C_EXPORT
 void ClientKill( edict_t *pEntity )
 {
 	entvars_t *pev = &pEntity->v;
@@ -186,6 +189,7 @@ ClientPutInServer
 called each time a player is spawned
 ============
 */
+DLL_C_EXPORT
 void ClientPutInServer( edict_t *pEntity )
 {
 	CBasePlayer *pPlayer;
@@ -470,6 +474,7 @@ called each time a player uses a "cmd" command
 extern cvar_t *g_enable_cheats;
 
 // Use CMD_ARGV,  CMD_ARGV, and CMD_ARGC to get pointers the character string command.
+DLL_C_EXPORT
 void ClientCommand( edict_t *pEntity )
 {
 	const char *pcmd = CMD_ARGV( 0 );
@@ -645,6 +650,7 @@ userinfo - gives dll a chance to modify it before
 it gets sent into the rest of the engine.
 ========================
 */
+DLL_C_EXPORT
 void ClientUserInfoChanged( edict_t *pEntity, char *infobuffer )
 {
 	// Is the client spawned yet?
@@ -705,6 +711,7 @@ void ClientUserInfoChanged( edict_t *pEntity, char *infobuffer )
 
 static int g_serveractive = 0;
 
+DLL_C_EXPORT
 void ServerDeactivate( void )
 {
 	//ALERT( at_console, "ServerDeactivate()\n" );
@@ -722,6 +729,7 @@ void ServerDeactivate( void )
 	//
 }
 
+DLL_C_EXPORT
 void ServerActivate( edict_t *pEdictList, int edictCount, int clientMax )
 {
 	int		i;
@@ -765,6 +773,7 @@ PlayerPreThink
 Called every frame before physics are run
 ================
 */
+DLL_C_EXPORT
 void PlayerPreThink( edict_t *pEntity )
 {
 	//ALERT( at_console, "PreThink( %g, frametime %g )\n", gpGlobals->time, gpGlobals->frametime );
@@ -782,6 +791,7 @@ PlayerPostThink
 Called every frame after physics are run
 ================
 */
+DLL_C_EXPORT
 void PlayerPostThink( edict_t *pEntity )
 {
 	//ALERT( at_console, "PostThink( %g, frametime %g )\n", gpGlobals->time, gpGlobals->frametime );
@@ -792,10 +802,12 @@ void PlayerPostThink( edict_t *pEntity )
 		pPlayer->PostThink();
 }
 
+DLL_C_EXPORT
 void ParmsNewLevel( void )
 {
 }
 
+DLL_C_EXPORT
 void ParmsChangeLevel( void )
 {
 	// retrieve the pointer to the save data
@@ -808,6 +820,7 @@ void ParmsChangeLevel( void )
 //
 // GLOBALS ASSUMED SET:  g_ulFrameCount
 //
+DLL_C_EXPORT
 void StartFrame( void )
 {
 	//ALERT( at_console, "SV_Physics( %g, frametime %g )\n", gpGlobals->time, gpGlobals->frametime );
@@ -943,6 +956,7 @@ GetGameDescription
 Returns the descriptive name of this .dll.  E.g., Half-Life, or Team Fortress 2
 ===============
 */
+DLL_C_EXPORT
 const char *GetGameDescription()
 {
 	if( g_pGameRules ) // this function may be called before the world has spawned, and the game rules initialized
@@ -958,6 +972,7 @@ Sys_Error
 Engine is going to shut down, allows setting a breakpoint in game .dll to catch that occasion
 ================
 */
+DLL_C_EXPORT
 void Sys_Error( const char *error_string )
 {
 	// Default case, do nothing.  MOD AUTHORS:  Add code ( e.g., _asm { int 3 }; here to cause a breakpoint for debugging your game .dlls
@@ -972,6 +987,7 @@ UNDONE:  This only sets the # of frames of the spray can logo
 animation right now.
 ================
 */
+DLL_C_EXPORT
 void PlayerCustomization( edict_t *pEntity, customization_t *pCust )
 {
 	CBasePlayer *pPlayer = (CBasePlayer *)GET_PRIVATE( pEntity );
@@ -1011,6 +1027,7 @@ SpectatorConnect
 A spectator has joined the game
 ================
 */
+DLL_C_EXPORT
 void SpectatorConnect( edict_t *pEntity )
 {
 	CBaseSpectator *pPlayer = (CBaseSpectator *)GET_PRIVATE( pEntity );
@@ -1026,6 +1043,7 @@ SpectatorConnect
 A spectator has left the game
 ================
 */
+DLL_C_EXPORT
 void SpectatorDisconnect( edict_t *pEntity )
 {
 	CBaseSpectator *pPlayer = (CBaseSpectator *)GET_PRIVATE( pEntity );
@@ -1041,6 +1059,7 @@ SpectatorConnect
 A spectator has sent a usercmd
 ================
 */
+DLL_C_EXPORT
 void SpectatorThink( edict_t *pEntity )
 {
 	CBaseSpectator *pPlayer = (CBaseSpectator *)GET_PRIVATE( pEntity );
@@ -1067,6 +1086,7 @@ From the eye position, we set up the PAS and PVS to use for filtering network me
 NOTE:  Do not cache the values of pas and pvs, as they depend on reusable memory in the engine, they are only good for this one frame
 ================
 */
+DLL_C_EXPORT
 void SetupVisibility( edict_t *pViewEntity, edict_t *pClient, unsigned char **pvs, unsigned char **pas )
 {
 	Vector org;
@@ -1121,6 +1141,7 @@ player is 1 if the ent/e is a player and 0 otherwise
 pSet is either the PAS or PVS that we previous set up.  We can use it to ask the engine to filter the entity against the PAS or PVS.
 we could also use the pas/ pvs that we set in SetupVisibility, if we wanted to.  Caching the value is valid in that case, but still only for the current frame
 */
+DLL_C_EXPORT
 int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *host, int hostflags, int player, unsigned char *pSet )
 {
 	int i;
@@ -1334,6 +1355,7 @@ CreateBaseline
 Creates baselines used for network encoding, especially for player data since players are not spawned until connect time.
 ===================
 */
+DLL_C_EXPORT
 void CreateBaseline( int player, int eindex, struct entity_state_s *baseline, struct edict_s *entity, int playermodelindex, vec3_t player_mins, vec3_t player_maxs )
 {
 	baseline->origin		= entity->v.origin;
@@ -1628,6 +1650,7 @@ RegisterEncoders
 Allows game .dll to override network encoding of certain types of entities and tweak values, etc.
 =================
 */
+DLL_C_EXPORT
 void RegisterEncoders( void )
 {
 	DELTA_ADDENCODER( "Entity_Encode", Entity_Encode );
@@ -1635,6 +1658,7 @@ void RegisterEncoders( void )
 	DELTA_ADDENCODER( "Player_Encode", Player_Encode );
 }
 
+DLL_C_EXPORT
 int GetWeaponData( struct edict_s *player, struct weapon_data_s *info )
 {
 	memset( info, 0, MAX_WEAPONS * sizeof(weapon_data_t) );
@@ -1703,6 +1727,7 @@ Data sent to current client only
 engine sets cd to 0 before calling.
 =================
 */
+DLL_C_EXPORT
 void UpdateClientData( const struct edict_s *ent, int sendweapons, struct clientdata_s *cd )
 {
 	if( !ent || !ent->pvPrivateData )
@@ -1816,6 +1841,7 @@ We're about to run this usercmd for the specified player.  We can set up groupin
 This is the time to examine the usercmd for anything extra.  This call happens even if think does not.
 =================
 */
+DLL_C_EXPORT
 void CmdStart( const edict_t *player, const struct usercmd_s *cmd, unsigned int random_seed )
 {
 	entvars_t *pev = (entvars_t *)&player->v;
@@ -1839,6 +1865,7 @@ CmdEnd
 Each cmdstart is exactly matched with a cmd end, clean up any group trace flags, etc. here
 =================
 */
+DLL_C_EXPORT
 void CmdEnd( const edict_t *player )
 {
 	entvars_t *pev = (entvars_t *)&player->v;
@@ -1860,6 +1887,7 @@ ConnectionlessPacket
   size of the response_buffer, so you must zero it out if you choose not to respond.
 ================================
 */
+DLL_C_EXPORT
 int ConnectionlessPacket( const struct netadr_s *net_from, const char *args, char *response_buffer, int *response_buffer_size )
 {
 	// Parse stuff from args
@@ -1881,6 +1909,7 @@ GetHullBounds
   Engine calls this to enumerate player collision hulls, for prediction.  Return 0 if the hullnumber doesn't exist.
 ================================
 */
+DLL_C_EXPORT
 int GetHullBounds( int hullnumber, float *mins, float *maxs )
 {
 	int iret = 0;
@@ -1915,6 +1944,7 @@ Create pseudo-baselines for items that aren't placed in the map at spawn time, b
 to be created during play ( e.g., grenades, ammo packs, projectiles, corpses, etc. )
 ================================
 */
+DLL_C_EXPORT
 void CreateInstancedBaselines( void )
 {
 	/*int iret = 0;
@@ -1937,6 +1967,7 @@ One of the ENGINE_FORCE_UNMODIFIED files failed the consistency check for the sp
  Return 0 to allow the client to continue, 1 to force immediate disconnection ( with an optional disconnect message of up to 256 characters )
 ================================
 */
+DLL_C_EXPORT
 int InconsistentFile( const edict_t *player, const char *filename, char *disconnect_message )
 {
 	// Server doesn't care?
@@ -1961,6 +1992,7 @@ AllowLagCompensation
   if you want.
 ================================
 */
+DLL_C_EXPORT
 int AllowLagCompensation( void )
 {
 	return 1;

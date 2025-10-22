@@ -16,7 +16,7 @@
 #if !defined(GAME_H)
 #define GAME_H
 
-extern void GameDLLInit( void );
+DLL_C_EXPORT void GameDLLInit( void );
 
 extern cvar_t displaysoundlist;
 

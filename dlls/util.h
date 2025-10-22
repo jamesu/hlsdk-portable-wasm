@@ -107,7 +107,18 @@ typedef int BOOL;
 #if CLIENT_DLL
 #define LINK_ENTITY_TO_CLASS(mapClassName,DLLClassName)
 #else // CLIENT_DLL
+
+#ifdef EMSCRIPTEN
+typedef void (*ClassSpawnFuncPtr)(entvars_t*);
+template<typename T> struct FuncWrapper;
+typedef FuncWrapper<ClassSpawnFuncPtr> SpawnWrapper;
+#define LINK_ENTITY_TO_CLASS(mapClassName,DLLClassName) \
+  void mapClassName( entvars_t *pev ) { GetClassPtr( (DLLClassName *)pev ); } \
+  SpawnWrapper spawnKlass_##mapClassName( mapClassName , #mapClassName );
+#else
 #define LINK_ENTITY_TO_CLASS(mapClassName,DLLClassName) extern "C" EXPORT void mapClassName( entvars_t *pev ); void mapClassName( entvars_t *pev ) { GetClassPtr( (DLLClassName *)pev ); }
+#endif
+
 #endif // CLIENT_DLL
 
 //

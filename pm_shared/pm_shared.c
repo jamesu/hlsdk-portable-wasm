@@ -238,6 +238,7 @@ void PM_InitTextureTypes( void )
 	bTextureTypeInit = true;
 }
 
+DLL_C_EXPORT
 char PM_FindTextureType( char *name )
 {
 	int left, right, pivot;
@@ -3318,6 +3319,7 @@ invoked by each side as appropriate.  There should be no distinction, internally
 and client.  This will ensure that prediction behaves appropriately.
 */
 
+DLL_C_EXPORT
 void PM_Move( struct playermove_s *ppmove, int server )
 {
 	assert( pm_shared_initialized );
@@ -3363,6 +3365,7 @@ int PM_GetPhysEntInfo( int ent )
 	return -1;
 }
 
+DLL_C_EXPORT
 void PM_Init( struct playermove_s *ppmove )
 {
 	assert( !pm_shared_initialized );

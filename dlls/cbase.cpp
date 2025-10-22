@@ -136,6 +136,7 @@ int Server_GetPhysicsInterface( int version, server_physics_api_t *api, physics_
 }
 #endif
 
+DLL_C_EXPORT
 int DispatchSpawn( edict_t *pent )
 {
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE( pent );
@@ -187,6 +188,7 @@ int DispatchSpawn( edict_t *pent )
 	return 0;
 }
 
+DLL_C_EXPORT
 void DispatchKeyValue( edict_t *pentKeyvalue, KeyValueData *pkvd )
 {
 	if( !pkvd || !pentKeyvalue )
@@ -212,6 +214,7 @@ void DispatchKeyValue( edict_t *pentKeyvalue, KeyValueData *pkvd )
 // while it builds the graph
 BOOL gTouchDisabled = FALSE;
 
+DLL_C_EXPORT
 void DispatchTouch( edict_t *pentTouched, edict_t *pentOther )
 {
 	if( gTouchDisabled )
@@ -224,6 +227,7 @@ void DispatchTouch( edict_t *pentTouched, edict_t *pentOther )
 		pEntity->Touch( pOther );
 }
 
+DLL_C_EXPORT
 void DispatchUse( edict_t *pentUsed, edict_t *pentOther )
 {
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE( pentUsed );
@@ -233,6 +237,7 @@ void DispatchUse( edict_t *pentUsed, edict_t *pentOther )
 		pEntity->Use( pOther, pOther, USE_TOGGLE, 0 );
 }
 
+DLL_C_EXPORT
 void DispatchThink( edict_t *pent )
 {
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE( pent );
@@ -245,6 +250,7 @@ void DispatchThink( edict_t *pent )
 	}
 }
 
+DLL_C_EXPORT
 void DispatchBlocked( edict_t *pentBlocked, edict_t *pentOther )
 {
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE( pentBlocked );
@@ -254,6 +260,7 @@ void DispatchBlocked( edict_t *pentBlocked, edict_t *pentOther )
 		pEntity->Blocked( pOther );
 }
 
+DLL_C_EXPORT
 void DispatchSave( edict_t *pent, SAVERESTOREDATA *pSaveData )
 {
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE( pent );
@@ -306,6 +313,7 @@ CBaseEntity *FindGlobalEntity( string_t classname, string_t globalname )
 	return pReturn;
 }
 
+DLL_C_EXPORT
 int DispatchRestore( edict_t *pent, SAVERESTOREDATA *pSaveData, int globalEntity )
 {
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE( pent );
@@ -416,6 +424,7 @@ int DispatchRestore( edict_t *pent, SAVERESTOREDATA *pSaveData, int globalEntity
 	return 0;
 }
 
+DLL_C_EXPORT
 void DispatchObjectCollsionBox( edict_t *pent )
 {
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE( pent );
@@ -427,12 +436,14 @@ void DispatchObjectCollsionBox( edict_t *pent )
 		SetObjectCollisionBox( &pent->v );
 }
 
+DLL_C_EXPORT
 void SaveWriteFields( SAVERESTOREDATA *pSaveData, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount )
 {
 	CSave saveHelper( pSaveData );
 	saveHelper.WriteFields( pname, pBaseData, pFields, fieldCount );
 }
 
+DLL_C_EXPORT
 void SaveReadFields( SAVERESTOREDATA *pSaveData, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount )
 {
 	CRestore restoreHelper( pSaveData );
