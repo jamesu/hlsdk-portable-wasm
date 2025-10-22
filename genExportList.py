@@ -83,15 +83,13 @@ def sanitize_id(s: str) -> str:
 HEADER = r"""// Auto-generated. Do not edit.
 // Thunks + registrations for HL SDK callbacks (THINK/TOUCH/USE)
 
-#include <cstddef>
-#include  "float.h"
-#include  "extdll.h"
-#include  "util.h"
-#include  "cbase.h"
-
-
-// Declared elsewhere; we only instantiate
-template<typename T> struct FuncWrapper;
+#include "extdll.h"
+#include "util.h"
+#include "cbase.h"
+#include "monsters.h"
+#include "weapons.h"
+#include "nodes.h"
+#include "player.h"
 
 """
 
@@ -154,11 +152,11 @@ def main():
     for e in uniq:
         nm = e["qname"].replace('"','\\"')
         if e["kind"] == "THINK":
-            out.append(f'__attribute__((used)) static FuncWrapper<BASEPTR> reg_think_{e["id"]}((BASEPTR)&{e["thunk"]}, "{nm}");')
+            out.append(f'__attribute__((used)) static FuncWrapper<BASEPTR> reg_think_{e["id"]}(&{e["thunk"]}, "{nm}");')
         elif e["kind"] == "TOUCH":
-            out.append(f'__attribute__((used)) static FuncWrapper<ENTITYFUNCPTR> reg_touch_{e["id"]}((ENTITYFUNCPTR)&{e["thunk"]}, "{nm}");')
+            out.append(f'__attribute__((used)) static FuncWrapper<ENTITYFUNCPTR> reg_touch_{e["id"]}(&{e["thunk"]}, "{nm}");')
         else:
-            out.append(f'__attribute__((used)) static FuncWrapper<USEPTR>   reg_use_{e["id"]}((USEPTR)&{e["thunk"]}, "{nm}");')
+            out.append(f'__attribute__((used)) static FuncWrapper<USEPTR>   reg_use_{e["id"]}(&{e["thunk"]}, "{nm}");')
 
     out.append("")
     pathlib.Path(args.out).write_text("\n".join(out))

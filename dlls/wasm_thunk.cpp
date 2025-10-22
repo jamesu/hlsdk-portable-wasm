@@ -880,6 +880,83 @@ void DumpAllEdicts(void) {
 
 
 
+// avoid __wasi_fd_write being imported; its not needed
+extern "C" __attribute__((used))
+__wasi_errno_t __wasi_fd_write(
+    __wasi_fd_t fd,
+
+    /**
+     * List of scatter/gather vectors from which to retrieve data.
+     */
+    const __wasi_ciovec_t *iovs,
+
+    /**
+     * The length of the array pointed to by `iovs`.
+     */
+    size_t iovs_len,
+
+    /**
+     * The number of bytes written.
+     */
+    __wasi_size_t *nwritten
+) {
+  return 0; // __WASI_ERRNO_SUCCESS
+}
+
+
+__wasi_errno_t __wasi_fd_read(
+    __wasi_fd_t fd,
+
+    /**
+     * List of scatter/gather vectors to which to store data.
+     */
+    const __wasi_iovec_t *iovs,
+
+    /**
+     * The length of the array pointed to by `iovs`.
+     */
+    size_t iovs_len,
+
+    /**
+     * The number of bytes read.
+     */
+    __wasi_size_t *nread
+) {
+  return 0;
+}
+
+__wasi_errno_t __wasi_fd_seek(
+    __wasi_fd_t fd,
+
+    /**
+     * The number of bytes to move.
+     */
+    __wasi_filedelta_t offset,
+
+    /**
+     * The base from which the offset is relative.
+     */
+    __wasi_whence_t whence,
+
+    /**
+     * The new offset of the file descriptor, relative to the start of the file.
+     */
+    __wasi_filesize_t *newoffset
+)
+{
+  return 0;
+}
+
+
+__wasi_errno_t __wasi_fd_close(
+    __wasi_fd_t fd
+)
+{
+  return 0;
+}
+
+
+
 
 
 
