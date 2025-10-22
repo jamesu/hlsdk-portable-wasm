@@ -471,6 +471,11 @@ template<typename T> struct FuncWrapper
 	    return nullptr;
 	}
 
+	void* ptr() {
+        void* fuck = reinterpret_cast<void*>(&m_funcPtr);
+        unsigned int vi = ((unsigned int*)fuck)[0];
+		return (void*)vi;
+	}
 
 	T m_funcPtr;
 	const char* m_name;
