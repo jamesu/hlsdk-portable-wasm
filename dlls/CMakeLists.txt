@@ -24,6 +24,7 @@ cmake_minimum_required(VERSION 3.9)
 project (SVDLL)
 
 set (SVDLL_LIBRARY server)
+set (SVDLL_WASM_LIBRARY server_wasm)
 
 if(NOT MSVC)
 	add_compile_options(-fno-exceptions) # GCC/Clang flag
@@ -151,6 +152,13 @@ set (SVDLL_SOURCES
 	../public/safe_snprintf.c
 )
 
+if (EMSCRIPTEN)
+set (SVDLL_SOURCES
+	${SVDLL_SOURCES}
+	wasm_thunk.cpp
+)
+endif()
+
 if (HAVE_STRLCPY)
 	add_definitions(-DHAVE_STRLCPY)
 else()
@@ -181,39 +189,101 @@ else()
 	add_definitions(-DNO_VOICEGAMEMGR)
 endif()
 
-add_library (${SVDLL_LIBRARY} SHARED ${SVDLL_SOURCES})
-target_link_libraries(${SVDLL_LIBRARY} vcs_info)
 
-set_target_properties (${SVDLL_LIBRARY} PROPERTIES POSITION_INDEPENDENT_CODE 1)
 
-if(APPLE AND NOT "${SERVER_LIBRARY_NAME_OSX}" STREQUAL "")
-	# on Apple platforms we always use gamedll_osx liblist/gameinfo key, if it's set
-	set(SVDLL_NAME "${SERVER_LIBRARY_NAME_OSX}")
-elseif(NOT WIN32 AND NOT "${SERVER_LIBRARY_NAME_LINUX}" STREQUAL "")
-	# on non-Windows platforms we use gamedll_linux liblist/gameinfo key, if it's set
-	set(SVDLL_NAME "${SERVER_LIBRARY_NAME_LINUX}")
+if(EMSCRIPTEN)
+	# Emscripten: object lib + thunks
+	set(THUNKS_CPP ${CMAKE_BINARY_DIR}/generated_thunks.cpp)
+
+add_compile_options(-gsource-map -g)
+add_link_options(-gsource-map -g)
+
+    add_library(${SVDLL_LIBRARY} OBJECT ${SVDLL_SOURCES})
+
+	add_custom_command(
+	  OUTPUT "${THUNKS_CPP}"
+	  COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/genExportList.py
+	          $<TARGET_OBJECTS:${SVDLL_LIBRARY}>    # list of .o files
+	          --out "${THUNKS_CPP}"
+	  BYPRODUCTS "${THUNKS_CPP}"
+	  COMMAND_EXPAND_LISTS
+	  VERBATIM
+	)
+	add_custom_target(gen_thunks DEPENDS "${THUNKS_CPP}")
+	add_dependencies(gen_thunks ${SVDLL_LIBRARY})
+
+    add_executable(${SVDLL_WASM_LIBRARY}  $<TARGET_OBJECTS:${SVDLL_LIBRARY}> ${THUNKS_CPP})
+	target_link_libraries(${SVDLL_WASM_LIBRARY} vcs_info)
+
+
+  # Link as a side module (a real .wasm "shared lib")
+  target_link_options(${SVDLL_LIBRARY} PRIVATE
+  -sSTANDALONE_WASM=1        # driver flag -> emcc
+  -sALLOW_TABLE_GROWTH       # driver flag -> emcc
+  -sERROR_ON_UNDEFINED_SYMBOLS=0
+  -sNO_FILESYSTEM=1
+  -Wl,--no-entry             # real linker flag -> wasm-ld
+  -Wl,--export=__wasm_call_ctors
+  )
+  target_link_options(${SVDLL_WASM_LIBRARY} PRIVATE
+  -sSTANDALONE_WASM=1        # driver flag -> emcc
+  -sALLOW_TABLE_GROWTH       # driver flag -> emcc
+  -sERROR_ON_UNDEFINED_SYMBOLS=0
+  -sNO_FILESYSTEM=1
+  -Wl,--no-entry             # real linker flag -> wasm-ld
+  -Wl,--export=__wasm_call_ctors
+  )
+
+  # Make sure it ends with .wasm
+  set_target_properties(${SVDLL_WASM_LIBRARY} PROPERTIES
+    OUTPUT_NAME "server"
+    SUFFIX ".wasm"
+  )
+
+  set(SVDLL_NAME "${SERVER_LIBRARY_NAME}")
+  set_target_postfix_with_name(${SVDLL_LIBRARY} ${SVDLL_NAME})
+
+
 else()
-	# on Windows or if no gamedll_osx or gamedll_linux is set, use default gamedll key
-	set(SVDLL_NAME "${SERVER_LIBRARY_NAME}")
-endif()
+	# Regular shared lib
 
-set_target_postfix_with_name(${SVDLL_LIBRARY} ${SVDLL_NAME})
+    add_library(${SVDLL_LIBRARY} SHARED ${SVDLL_SOURCES})
 
-set_property(TARGET ${SVDLL_LIBRARY} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+	target_link_libraries(${SVDLL_LIBRARY} vcs_info)
 
-if(HAVE_LTO)
-	set_property(TARGET ${SVDLL_LIBRARY} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
-endif()
+	set_target_properties (${SVDLL_LIBRARY} PROPERTIES POSITION_INDEPENDENT_CODE 1)
 
-install(TARGETS ${SVDLL_LIBRARY}
-	RUNTIME DESTINATION "${GAMEDIR}/${SERVER_INSTALL_DIR}/"
-	LIBRARY DESTINATION "${GAMEDIR}/${SERVER_INSTALL_DIR}/"
-	PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE
-		GROUP_READ GROUP_EXECUTE
-		WORLD_READ WORLD_EXECUTE)
+	if(APPLE AND NOT "${SERVER_LIBRARY_NAME_OSX}" STREQUAL "")
+		# on Apple platforms we always use gamedll_osx liblist/gameinfo key, if it's set
+		set(SVDLL_NAME "${SERVER_LIBRARY_NAME_OSX}")
+	elseif(NOT WIN32 AND NOT "${SERVER_LIBRARY_NAME_LINUX}" STREQUAL "")
+		# on non-Windows platforms we use gamedll_linux liblist/gameinfo key, if it's set
+		set(SVDLL_NAME "${SERVER_LIBRARY_NAME_LINUX}")
+	else()
+		# on Windows or if no gamedll_osx or gamedll_linux is set, use default gamedll key
+		set(SVDLL_NAME "${SERVER_LIBRARY_NAME}")
+	endif()
 
-if(CMAKE_BUILD_TYPE MATCHES "Release" AND NOT WIN32)
-	add_custom_command(TARGET ${SVDLL_LIBRARY}
-			POST_BUILD DEPENDS ${SVDLL_LIBRARY}
-			COMMAND ${CMAKE_STRIP} -s $<TARGET_FILE:${SVDLL_LIBRARY}>)
+	set_target_postfix_with_name(${SVDLL_LIBRARY} ${SVDLL_NAME})
+
+	set_property(TARGET ${SVDLL_LIBRARY} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+	if(HAVE_LTO)
+		set_property(TARGET ${SVDLL_LIBRARY} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+	endif()
+
+	install(TARGETS ${SVDLL_LIBRARY}
+		RUNTIME DESTINATION "${GAMEDIR}/${SERVER_INSTALL_DIR}/"
+		LIBRARY DESTINATION "${GAMEDIR}/${SERVER_INSTALL_DIR}/"
+		PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE
+			GROUP_READ GROUP_EXECUTE
+			WORLD_READ WORLD_EXECUTE)
+
+	if(CMAKE_BUILD_TYPE MATCHES "Release" AND NOT WIN32)
+		add_custom_command(TARGET ${SVDLL_LIBRARY}
+				POST_BUILD DEPENDS ${SVDLL_LIBRARY}
+				COMMAND ${CMAKE_STRIP} -s $<TARGET_FILE:${SVDLL_LIBRARY}>)
+	endif()
+
+
 endif()

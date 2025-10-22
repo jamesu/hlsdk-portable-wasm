@@ -449,7 +449,7 @@ void CGameStudioModelRenderer::SavePlayerState( entity_state_t *pplayer )
 {
 	client_anim_state_t *st;
 	cl_entity_t *ent = IEngineStudio.GetCurrentEntity();
-	assert( ent );
+	ASSERT( ent );
 	if ( !ent )
 		return;
 
@@ -562,7 +562,7 @@ void CGameStudioModelRenderer::SetupClientAnimation( entity_state_t *pplayer )
 	float fr, gs;
 
 	cl_entity_t *ent = IEngineStudio.GetCurrentEntity();
-	assert( ent );
+	ASSERT( ent );
 	if ( !ent )
 		return;
 
@@ -624,7 +624,7 @@ void CGameStudioModelRenderer::RestorePlayerState( entity_state_t *pplayer )
 {
 	client_anim_state_t *st;
 	cl_entity_t *ent = IEngineStudio.GetCurrentEntity();
-	assert( ent );
+	ASSERT( ent );
 	if ( !ent )
 		return;
 

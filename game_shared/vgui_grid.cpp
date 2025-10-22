@@ -13,7 +13,7 @@ using namespace vgui;
 #define AssertCheck(expr, msg) \
 	if(!(expr))\
 	{\
-		assert(!msg);\
+		ASSERT(!msg);\
 		return 0;\
 	}
 

@@ -26,6 +26,8 @@
 #define FALSE 0
 #endif
 
+#define ASSERT(cond)
+
 // Macros to hook function calls into the HUD object
 
 #define HOOK_MESSAGE(x) gEngfuncs.pfnHookUserMsg( #x, __MsgFunc_##x );

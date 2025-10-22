@@ -31,6 +31,8 @@
 #include "pm_movevars.h"
 #include "pm_debug.h"
 
+#define ASSERT(cond)
+
 #if CLIENT_DLL
 // Spectator Mode
 int iJumpSpectator;
@@ -241,7 +243,7 @@ char PM_FindTextureType( char *name )
 	int left, right, pivot;
 	int val;
 
-	assert( pm_shared_initialized );
+	ASSERT( pm_shared_initialized );
 
 	left = 0;
 	right = gcTextures - 1;

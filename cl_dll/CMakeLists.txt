@@ -197,7 +197,29 @@ if(USE_VOICEMGR)
 	#	../game_shared/voice_status.cpp)
 endif()
 
-add_library (${CLDLL_LIBRARY} SHARED ${CLDLL_SOURCES})
+if(EMSCRIPTEN)
+  add_executable(${CLDLL_LIBRARY} ${CLDLL_SOURCES})
+
+  # Link as a side module (a real .wasm "shared lib")
+  target_link_options(${CLDLL_LIBRARY} PRIVATE
+    -sSIDE_MODULE
+    -Wl,--no-entry
+    -sWASM=1
+    -sERROR_ON_UNDEFINED_SYMBOLS=0
+  )
+
+  # Make sure it ends with .wasm
+  set_target_properties(${CLDLL_LIBRARY} PROPERTIES
+    OUTPUT_NAME "client"
+    SUFFIX ".wasm"
+  )
+
+  # Strip out platform-only linkages
+  # (everything you have that links user32, winmm, dl, vgui, etc.)
+else()
+  add_library(${CLDLL_LIBRARY} SHARED ${CLDLL_SOURCES})
+endif()
+
 target_link_libraries(${CLDLL_LIBRARY} vcs_info)
 
 if (GOLDSOURCE_SUPPORT)
@@ -247,3 +269,5 @@ if(CMAKE_BUILD_TYPE MATCHES "Release" AND NOT WIN32)
 			POST_BUILD DEPENDS ${CLDLL_LIBRARY}
 			COMMAND ${CMAKE_STRIP} -s $<TARGET_FILE:${CLDLL_LIBRARY}>)
 endif()
+
+

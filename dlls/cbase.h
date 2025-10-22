@@ -119,6 +119,17 @@ class CSquadMonster;
 
 #define	SF_NORESPAWN	( 1 << 30 )// !!!set this bit on guns and stuff that should never respawn.
 
+
+// Emscripten - these need to be registered
+#if defined(EMSCRIPTEN)
+
+using ThinkThunk  = void(*)(void* self);
+using TouchThunk  = void(*)(void* self, void* other);
+using UseThunk    = void(*)(void* self, void* activator, void* caller, int useType, float value);
+
+#endif
+
+
 //
 // EHANDLE. Safe way to point to CBaseEntities who may die between frames
 //
@@ -289,32 +300,40 @@ public:
 	}
 
 	// Ugly code to lookup all functions to make sure they are exported when set.
-#if _DEBUG
-	void FunctionCheck( void *pFunction, char *name ) 
+
+#if defined(EMSCRIPTEN)
+
+	inline BASEPTR	ThinkSet( BASEPTR func, const char *name );
+	inline ENTITYFUNCPTR TouchSet( ENTITYFUNCPTR func, const char *name );
+	inline USEPTR UseSet( USEPTR func, const char *name );
+	inline ENTITYFUNCPTR BlockedSet( ENTITYFUNCPTR func, const char *name );
+
+#elif defined(_DEBUG)
+	inline void FunctionCheck( void *pFunction, char *name ) 
 	{ 
 		if( pFunction && !NAME_FOR_FUNCTION( pFunction ) )
 			ALERT( at_error, "No EXPORT: %s:%s (%08lx)\n", STRING( pev->classname ), name, (size_t)pFunction );
 	}
 
-	BASEPTR	ThinkSet( BASEPTR func, char *name ) 
+	inline BASEPTR	ThinkSet( BASEPTR func, char *name ) 
 	{ 
 		m_pfnThink = func; 
 		FunctionCheck( (void *)*( (int *)( (char *)this + ( offsetof( CBaseEntity, m_pfnThink ) ) ) ), name ); 
 		return func;
 	}
-	ENTITYFUNCPTR TouchSet( ENTITYFUNCPTR func, char *name ) 
+	inline ENTITYFUNCPTR TouchSet( ENTITYFUNCPTR func, char *name ) 
 	{
 		m_pfnTouch = func; 
 		FunctionCheck( (void *)*( (int *)( (char *)this + ( offsetof( CBaseEntity, m_pfnTouch ) ) ) ), name );
 		return func;
 	}
-	USEPTR UseSet( USEPTR func, char *name ) 
+	inline USEPTR UseSet( USEPTR func, char *name ) 
 	{ 
 		m_pfnUse = func; 
 		FunctionCheck( (void *)*( (int *)( (char *)this + ( offsetof( CBaseEntity, m_pfnUse ) ) ) ), name );
 		return func;
 	}
-	ENTITYFUNCPTR BlockedSet( ENTITYFUNCPTR func, char *name ) 
+	inline ENTITYFUNCPTR BlockedSet( ENTITYFUNCPTR func, char *name ) 
 	{ 
 		m_pfnBlocked = func; 
 		FunctionCheck( (void *)*( (int *)( (char *)this + ( offsetof( CBaseEntity, m_pfnBlocked ) ) ) ), name ); 
@@ -362,11 +381,137 @@ public:
 	int m_fireState;
 };
 
+template<typename T> struct SimpleFuncWrapper
+{
+	T fp1;
+	void* fp2;
+	const char* m_name;
+	void* m_next;
+};
+
+template<typename T> struct FuncWrapper
+{
+	FuncWrapper(T funcType, const char* name)
+	{
+		m_funcPtr = funcType;
+		m_name = name;
+        auto& head = headRef();
+        m_next = head;
+        head = this;
+	}
+
+	FuncWrapper(ThinkThunk funcType, const char* name)
+	{
+		static_assert(sizeof(ThinkThunk) == sizeof(T)/2);
+		static_assert(sizeof(SimpleFuncWrapper<ThinkThunk>) == sizeof(FuncWrapper<T>));
+
+		SimpleFuncWrapper<ThinkThunk> ff = {};
+		ff.fp1 = funcType;
+		ff.m_name = name;
+
+		memcpy(this, &ff, sizeof(SimpleFuncWrapper<ThinkThunk>));
+		
+        auto& head = headRef();
+        m_next = head;
+        head = this;
+	}
+
+	FuncWrapper(TouchThunk funcType, const char* name)
+	{
+		static_assert(sizeof(TouchThunk) == sizeof(T)/2);
+		static_assert(sizeof(SimpleFuncWrapper<TouchThunk>) == sizeof(FuncWrapper<T>));
+
+		SimpleFuncWrapper<TouchThunk> ff = {};
+		ff.fp1 = funcType;
+		ff.m_name = name;
+
+		memcpy(this, &ff, sizeof(SimpleFuncWrapper<TouchThunk>));
+		
+        auto& head = headRef();
+        m_next = head;
+        head = this;
+	}
+
+	FuncWrapper(UseThunk funcType, const char* name)
+	{
+		static_assert(sizeof(UseThunk) == sizeof(T)/2);
+		static_assert(sizeof(SimpleFuncWrapper<UseThunk>) == sizeof(FuncWrapper<T>));
+
+		SimpleFuncWrapper<UseThunk> ff = {};
+		ff.fp1 = funcType;
+		ff.m_name = name;
+
+		memcpy(this, &ff, sizeof(SimpleFuncWrapper<UseThunk>));
+		
+        auto& head = headRef();
+        m_next = head;
+        head = this;
+	}
+
+    // Access the head pointer (by reference)
+    static FuncWrapper*& headRef() {
+        static FuncWrapper* sHead = nullptr; // list is empty initially
+        return sHead;
+    }
+
+    // Convenience: iterate
+    static FuncWrapper* head() { return headRef(); }
+
+	static T FindByName(const char* name) {
+	    for (auto* n = FuncWrapper<T>::head(); n; n = n->m_next)
+	        if (n->m_name && name && strcmp(n->m_name, name) == 0)
+	            return n->m_funcPtr;
+	    return T{};
+	}
+
+	// ptr -> name
+	static const char* NameFor(T fn) {
+	    for (auto* n = FuncWrapper<T>::head(); n; n = n->m_next)
+	        if (n->m_funcPtr == fn) return n->m_name;
+	    return nullptr;
+	}
+
+
+	T m_funcPtr;
+	const char* m_name;
+	FuncWrapper<T>* m_next;
+};
+
+#if defined(EMSCRIPTEN)
+
+inline BASEPTR	CBaseEntity::ThinkSet( BASEPTR func, const char *name ) 
+{
+	static FuncWrapper _f(func, name);
+	m_pfnThink = func;
+	return func;
+}
+inline ENTITYFUNCPTR CBaseEntity::TouchSet( ENTITYFUNCPTR func, const char *name ) 
+{
+	static FuncWrapper _f(func, name);
+	m_pfnTouch = func; 
+	return func;
+}
+inline USEPTR CBaseEntity::UseSet( USEPTR func, const char *name ) 
+{ 
+	static FuncWrapper _f(func, name);
+	m_pfnUse = func; 
+	return func;
+}
+inline ENTITYFUNCPTR CBaseEntity::BlockedSet( ENTITYFUNCPTR func, const char *name ) 
+{ 
+	static FuncWrapper _f(func, name);
+	m_pfnBlocked = func; 
+	return func;
+}
+
+#endif
+
+
 // Ugly technique to override base member functions
 // Normally it's illegal to cast a pointer to a member function of a derived class to a pointer to a 
 // member function of a base class.  static_cast is a sleezy way around that problem.
 
-#if _DEBUG
+#if defined(_DEBUG) || defined(EMSCRIPTEN)
 
 #define SetThink( a ) ThinkSet( static_cast <void (CBaseEntity::*)(void)> (a), #a )
 #define SetTouch( a ) TouchSet( static_cast <void (CBaseEntity::*)(CBaseEntity *)> (a), #a )

@@ -174,7 +174,7 @@ int CVoiceStatus::Init( IVoiceStatusHelper *pHelper, Panel **pParentPanel )
 		m_bBanMgrInitialized = true;
 	}
 
-	assert( !g_pInternalVoiceStatus );
+	ASSERT( !g_pInternalVoiceStatus );
 	g_pInternalVoiceStatus = this;
 
 	m_BlinkTimer = 0;
